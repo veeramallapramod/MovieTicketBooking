@@ -17,7 +17,10 @@ public class MovieTicketBookingSystem {
         Movie m3 = new Movie("Inception",          "Thriller", 148);
         Movie m4 = new Movie("Avengers: Endgame",  "Action",   181);
         movies.addAll(Arrays.asList(m1, m2, m3, m4));
-
+        double price1 = 180.00; // Sci-Fi
+        double price2 = 150.00; // Action
+        double price3 = 160.00; // Thriller
+        double price4 = 200.00; // Blockbuster
         // Theaters
         Theater t1 = new Theater("PVR Cinemas",   "Hyderabad");
         Theater t2 = new Theater("INOX Multiplex","Bangalore");
@@ -140,10 +143,17 @@ public class MovieTicketBookingSystem {
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) { System.out.println("  ❌ Name cannot be empty."); return; }
 
-        // Confirm and book
+       double ticketPrice = 150.00;
+        double totalCost = ticketPrice * numTickets;
+
         for (int i = 0; i < numTickets; i++) selectedShowtime.bookSeat();
         Booking booking = new Booking(name, selectedShowtime, selectedTheater, numTickets);
         bookings.add(booking);
+
+        System.out.println("\n  ✅ Booking Confirmed!");
+        System.out.printf("  Price per ticket : Rs. %.2f%n", ticketPrice);
+        System.out.printf("  Total Amount     : Rs. %.2f%n", totalCost);
+        System.out.println("  Payment Status   : Paid");
 
         System.out.println("\n  ✅ Booking Confirmed!");
         printDivider();
