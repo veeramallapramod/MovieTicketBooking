@@ -58,11 +58,13 @@ public class MovieTicketBookingSystem {
 
     // ─── Feature 1: Browse Movies ─────────────────────────────────
     private void browseMovies() {
-        printHeader("🎬  ALL AVAILABLE MOVIES");
-        for (int i = 0; i < movies.size(); i++) {
-            System.out.printf("  [%d] %s%n", i + 1, movies.get(i));
-        }
+    printHeader("🎬  ALL AVAILABLE MOVIES");
+    List<Movie> sorted = new ArrayList<>(movies);
+    sorted.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+    for (int i = 0; i < sorted.size(); i++) {
+        System.out.printf("  [%d] %s%n", i + 1, sorted.get(i));
     }
+}
 
     // ─── Feature 2: Search Showtimes ──────────────────────────────
     private void searchShowtimes() {
@@ -106,7 +108,8 @@ public class MovieTicketBookingSystem {
         System.out.print("\n  Select theater (number): ");
         int tIdx;
         try { tIdx = Integer.parseInt(scanner.nextLine().trim()) - 1; }
-        catch (NumberFormatException e) { System.out.println("  ❌ Invalid input."); return; }
+        catch (NumberFormatException e) { System.out.println("  ❌ Please enter a number only."); return; }
+        if (tIdx < 0 || tIdx >= theaters.size()) { System.out.println("  ❌ Theater number out of range."); return; }
         if (tIdx < 0 || tIdx >= theaters.size()) {
             System.out.println("  ❌ Invalid theater selection."); return;
         }
@@ -121,7 +124,8 @@ public class MovieTicketBookingSystem {
         System.out.print("\n  Select showtime (number): ");
         int sIdx;
         try { sIdx = Integer.parseInt(scanner.nextLine().trim()) - 1; }
-        catch (NumberFormatException e) { System.out.println("  ❌ Invalid input."); return; }
+        catch (NumberFormatException e) { System.out.println("  ❌ Please enter a number only."); return; }
+        if (sIdx < 0 || sIdx >= showtimes.size()) { System.out.println("  ❌ Showtime number out of range."); return; }
         if (sIdx < 0 || sIdx >= showtimes.size()) {
             System.out.println("  ❌ Invalid showtime selection."); return;
         }
@@ -131,8 +135,9 @@ public class MovieTicketBookingSystem {
         System.out.print("  How many tickets? ");
         int numTickets;
         try { numTickets = Integer.parseInt(scanner.nextLine().trim()); }
-        catch (NumberFormatException e) { System.out.println("  ❌ Invalid number."); return; }
+        catch (NumberFormatException e) { System.out.println("  ❌ Please enter a number only."); return; }
         if (numTickets <= 0) { System.out.println("  ❌ Must book at least 1 ticket."); return; }
+        if (numTickets > 10) { System.out.println("  ❌ Maximum 10 tickets per booking."); return; }
         if (numTickets > selectedShowtime.getAvailableSeats()) {
             System.out.println("  ❌ Only " + selectedShowtime.getAvailableSeats()
                     + " seats available."); return;
@@ -217,6 +222,7 @@ public class MovieTicketBookingSystem {
         System.out.println("║  [3]  Book Tickets                      ║");
         System.out.println("║  [4]  View My Bookings                  ║");
         System.out.println("║  [5]  Cancel a Booking                  ║");
+        System.out.println("║  [6]  Search by Genre                   ║");
         System.out.println("║  [0]  Exit                              ║");
         System.out.println("╚══════════════════════════════════════════╝");
         System.out.print("  Enter choice: ");
@@ -235,6 +241,7 @@ public class MovieTicketBookingSystem {
                 case "3": bookTickets();     break;
                 case "4": viewBookings();    break;
                 case "5": cancelBooking();   break;
+                case "6": searchByGenre(); break;
                 case "0":
                     System.out.println("\n  Thank you for using Movie Ticket Booking System. Goodbye! 👋");
                     scanner.close();
@@ -248,4 +255,17 @@ public class MovieTicketBookingSystem {
     public static void main(String[] args) {
         new MovieTicketBookingSystem().run();
     }
+    private void searchByGenre() {
+    printHeader("🎭  SEARCH BY GENRE");
+    System.out.print("  Enter genre (Action / Thriller / Sci-Fi): ");
+    String genre = scanner.nextLine().trim();
+    boolean found = false;
+    for (Movie m : movies) {
+        if (m.getGenre().equalsIgnoreCase(genre)) {
+            System.out.println("  " + m);
+            found = true;
+        }
+    }
+    if (!found) System.out.println("  ⚠  No movies found for genre: " + genre);
+}
 }
