@@ -8,6 +8,7 @@ public class MovieTicketBookingSystem {
     private List<Theater> theaters = new ArrayList<>();
     private List<Booking> bookings = new ArrayList<>();
     private Scanner scanner = new Scanner(System.in);
+    private static final java.util.Map<String, Integer> PROMO_CODES = new java.util.HashMap<>();
 
     // ─── Seed Data ────────────────────────────────────────────────
     private void loadSampleData() {
@@ -43,6 +44,9 @@ public class MovieTicketBookingSystem {
         t3.addShowtime(new Showtime(m3, "06:00 PM", 65));
 
         theaters.addAll(Arrays.asList(t1, t2, t3));
+        PROMO_CODES.put("MOVIE10", 10);
+        PROMO_CODES.put("FIRST20", 20);
+        PROMO_CODES.put("SUPER50", 50);
     }
 
     // ─── Display Helpers ──────────────────────────────────────────
@@ -132,12 +136,27 @@ public class MovieTicketBookingSystem {
         Showtime selectedShowtime = showtimes.get(sIdx);
 
         // Step 3: Number of tickets
+        selectedShowtime.getSeatMap().displaySeats();
         System.out.print("  How many tickets? ");
         int numTickets;
         try { numTickets = Integer.parseInt(scanner.nextLine().trim()); }
         catch (NumberFormatException e) { System.out.println("  ❌ Please enter a number only."); return; }
         if (numTickets <= 0) { System.out.println("  ❌ Must book at least 1 ticket."); return; }
         if (numTickets > 10) { System.out.println("  ❌ Maximum 10 tickets per booking."); return; }
+
+List<String> selectedSeats = new ArrayList<>();
+for (int i = 0; i < numTickets; i++) {
+    System.out.print("  Enter seat " + (i + 1) + " (e.g. A1, B4): ");
+    String seat = scanner.nextLine().trim().toUpperCase();
+    if (!selectedShowtime.getSeatMap().isValidSeat(seat)) {
+        System.out.println("  ❌ Invalid seat. Try again."); i--; continue;
+    }
+    if (selectedShowtime.getSeatMap().isSeatBooked(seat)) {
+        System.out.println("  ❌ Seat " + seat + " already booked. Try another."); i--; continue;
+    }
+    selectedSeats.add(seat);
+}
+for (String seat : selectedSeats) selectedShowtime.getSeatMap().bookSeat(seat);
         if (numTickets > selectedShowtime.getAvailableSeats()) {
             System.out.println("  ❌ Only " + selectedShowtime.getAvailableSeats()
                     + " seats available."); return;
@@ -149,7 +168,22 @@ public class MovieTicketBookingSystem {
         if (name.isEmpty()) { System.out.println("  ❌ Name cannot be empty."); return; }
 
        double ticketPrice = 150.00;
-        double totalCost = ticketPrice * numTickets;
+double totalCost = ticketPrice * numTickets;
+
+System.out.print("  Enter promo code (or press Enter to skip): ");
+String promoInput = scanner.nextLine().trim().toUpperCase();
+double discount = 0;
+if (!promoInput.isEmpty()) {
+    if (PROMO_CODES.containsKey(promoInput)) {
+        discount = PROMO_CODES.get(promoInput);
+        double discountAmount = totalCost * discount / 100;
+        totalCost -= discountAmount;
+        System.out.printf("  ✅ Promo applied! %.0f%% off → You save Rs. %.2f%n",
+                discount, discountAmount);
+    } else {
+        System.out.println("  ⚠  Invalid promo code. No discount applied.");
+    }
+}
 
         for (int i = 0; i < numTickets; i++) selectedShowtime.bookSeat();
         Booking booking = new Booking(name, selectedShowtime, selectedTheater, numTickets);

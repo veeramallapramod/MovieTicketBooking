@@ -4,6 +4,7 @@ public class Showtime {
     private Movie movie;
     private String time;
     private int availableSeats;
+    private SeatMap seatMap = new SeatMap();
 
     public Showtime(Movie movie, String time, int availableSeats) {
         this.movie = movie;
@@ -28,4 +29,5 @@ public class Showtime {
         return String.format("Movie: %-25s | Time: %-8s | Seats Available: %d",
                 movie.getName(), time, availableSeats);
     }
+    public SeatMap getSeatMap() { return seatMap; }
 }
