@@ -8,6 +8,7 @@ public class Booking {
     private Showtime showtime;
     private Theater theater;
     private int numTickets;
+private Payment payment;
 
     public Booking(String customerName, Showtime showtime, Theater theater, int numTickets) {
         this.bookingId = ++bookingCounter;
@@ -39,4 +40,6 @@ public class Booking {
             numTickets
         );
     }
+        public Payment getPayment() { return payment; }
+        public void setPayment(Payment payment) { this.payment = payment; }
 }
